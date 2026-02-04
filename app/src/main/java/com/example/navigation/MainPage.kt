@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,7 +37,9 @@ data class Message(val author: String, val body: String)
 
 // Shows the message with users image, name and text.
 @Composable
-fun MessageCard(msg: Message){
+fun MessageCard(viewModel: ViewModel,msg: Message){
+    val user by viewModel.user.collectAsState()
+
     // Padding around the message
     Row(modifier = Modifier.padding(all = 8.dp)) {
         Image(
@@ -53,7 +56,7 @@ fun MessageCard(msg: Message){
         // Toggles the isExpanded variable when we click on this Column
         Column {
             Text(
-                text = msg.author,
+                text = user?.username ?: "None",
                 color = MaterialTheme.colorScheme.secondary,
                 style = MaterialTheme.typography.titleLarge)
 
@@ -85,13 +88,13 @@ fun ExpandMessage(text: String) {
 
 // Shows the conversation stored in SampleData using MessageCard
 @Composable
-fun Conversation(messages: List<Message>,  onNavigateToProfilePage: () -> Unit){
+fun Conversation(viewModel: ViewModel, messages: List<Message>,  onNavigateToProfilePage: () -> Unit){
     // Controls the buttons location
     Box(modifier = Modifier.fillMaxSize()){
         Button(onClick = onNavigateToProfilePage,
             modifier = Modifier
                 .align(Alignment.TopEnd)) {
-            Text("To Profile")
+            Text("Profile")
         }
     }
 
@@ -99,7 +102,7 @@ fun Conversation(messages: List<Message>,  onNavigateToProfilePage: () -> Unit){
         Spacer(modifier = Modifier.height(50.dp))
         LazyColumn {
             items(messages) { message ->
-                MessageCard(message)
+                MessageCard(viewModel,message)
             }
         }
     }

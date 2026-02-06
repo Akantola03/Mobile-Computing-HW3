@@ -10,7 +10,7 @@ import androidx.compose.runtime.getValue
 
 object SampleData {
     @Composable
-    fun conversationSample(viewModel: ViewModel): List<Message> {
+    fun conversationSample(viewModel: MyViewModel): List<Message> {
         val user by viewModel.user.collectAsState()
 
         // Sample conversation data

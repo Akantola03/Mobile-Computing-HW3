@@ -1,6 +1,9 @@
 package com.example.navigation
 
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,11 +33,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
+import coil.compose.rememberAsyncImagePainter
 
 
 @Composable
-fun ProfileScreen(onNavigateToMainScreen: () -> Unit, viewModel: ViewModel) {
+fun ProfileScreen(onNavigateToMainScreen: () -> Unit, viewModel: MyViewModel) {
     val user by viewModel.user.collectAsState()
     // Controls the button location
     Box(modifier = Modifier.fillMaxSize()){
@@ -46,9 +51,14 @@ fun ProfileScreen(onNavigateToMainScreen: () -> Unit, viewModel: ViewModel) {
     }
 
     Row(modifier = Modifier.padding(top = 60.dp, start = 8.dp, end = 8.dp)) {
+        val painter = if (user?.imageUri != null){
+            rememberAsyncImagePainter(Uri.parse(user!!.imageUri))
+        } else {
+            painterResource(R.drawable.ic_launcher_foreground)
+        }
         Image(
             // Here we choose the image and edit its properties
-            painter = painterResource(R.drawable.minecraft_2024_cover_art),
+            painter = painter,
             contentDescription = null,
             modifier = Modifier
                 .size(50.dp)
@@ -68,20 +78,14 @@ fun ProfileScreen(onNavigateToMainScreen: () -> Unit, viewModel: ViewModel) {
 
             InputNewName(viewModel)
 
-            Spacer(modifier = Modifier.height(80.dp))
-            Button(onClick = onNavigateToMainScreen,
-                modifier = Modifier) {
-                Text(text = "New photo")
-            }
+            ShowImage(viewModel)
         }
-
     }
-
 }
 
 // Shows the text field for new profile name
 @Composable
-fun InputNewName(viewModel: ViewModel) {
+fun InputNewName(viewModel: MyViewModel) {
     val user by viewModel.user.collectAsState()
     var myInput by remember { mutableStateOf(user?.username ?: "") }
 
@@ -92,5 +96,24 @@ fun InputNewName(viewModel: ViewModel) {
     )
     Button(onClick = { viewModel.saveUsername(myInput) }) {
         Text(text = "Save")
+    }
+}
+
+@Composable
+fun ShowImage(viewModel: MyViewModel) {
+    val context = LocalContext.current
+    val pickImageLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        uri?.let { viewModel.saveImageFromGallery(it, context)}
+    }
+
+    Spacer(modifier = Modifier.height(80.dp))
+    Button(onClick = {
+        pickImageLauncher.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+        )
+    }, modifier = Modifier) {
+        Text(text = "New photo")
     }
 }

@@ -30,21 +30,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-
+import android.net.Uri
+import coil.compose.rememberAsyncImagePainter
 
 data class Message(val author: String, val body: String)
 
 
 // Shows the message with users image, name and text.
 @Composable
-fun MessageCard(viewModel: ViewModel,msg: Message){
+fun MessageCard(viewModel: MyViewModel,msg: Message){
     val user by viewModel.user.collectAsState()
 
     // Padding around the message
     Row(modifier = Modifier.padding(all = 8.dp)) {
+        val painter = if (user?.imageUri != null){
+            rememberAsyncImagePainter(Uri.parse(user!!.imageUri))
+        } else {
+            painterResource(R.drawable.ic_launcher_foreground)
+        }
+
         Image(
-            // Here we choose the image and edit its properties
-            painter = painterResource(R.drawable.minecraft_2024_cover_art),
+            painter = painter,
             contentDescription = null,
             modifier = Modifier
                 .size(40.dp)
@@ -88,7 +94,7 @@ fun ExpandMessage(text: String) {
 
 // Shows the conversation stored in SampleData using MessageCard
 @Composable
-fun Conversation(viewModel: ViewModel, messages: List<Message>,  onNavigateToProfilePage: () -> Unit){
+fun Conversation(viewModel: MyViewModel, messages: List<Message>,  onNavigateToProfilePage: () -> Unit){
     // Controls the buttons location
     Box(modifier = Modifier.fillMaxSize()){
         Button(onClick = onNavigateToProfilePage,

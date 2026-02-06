@@ -6,10 +6,11 @@ import androidx.lifecycle.ViewModelProvider
 class ViewModelFactory(private val dao: UserDao): ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(ViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return ViewModel(dao) as T
+        return when{
+            modelClass.isAssignableFrom(MyViewModel::class.java) ->
+                MyViewModel(dao) as T
+
+            else -> throw IllegalArgumentException("Unknown ViewModel class")
         }
-        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
